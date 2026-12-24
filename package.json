@@ -1,0 +1,10 @@
+{
+  "name": "limpador-metadados",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tira os metadados de fotos e vídeos no próprio navegador.",
+  "scripts": {
+    "test": "node --test testes/limpar.test.mjs"
+  }
+}

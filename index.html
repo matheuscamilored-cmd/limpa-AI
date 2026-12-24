@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Limpador de metadados</title>
+  <meta name="description" content="Tira os metadados de fotos e vídeos no próprio aparelho, sem enviar o arquivo para lugar nenhum.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f3f4f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161c" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icone-192.png">
+  <link rel="stylesheet" href="estilo.css?v=1.0.0">
+  <script type="module" src="app.js?v=1.0.0"></script>
+</head>
+<body>
+  <a class="pular" href="#zona">Ir para soltar arquivos</a>
+  <header class="topo">
+    <div class="marca">
+      <span class="logo" data-icone="borracha"></span>
+      <div>
+        <h1>Limpador de metadados</h1>
+        <p class="leve">Foto e vídeo sem rastro do programa, da IA, do lugar e da hora</p>
+      </div>
+    </div>
+    <button type="button" id="instalar" class="botao fraco" data-icone="instalar" hidden>Instalar no computador</button>
+  </header>
+
+  <main>
+    <section class="faixa-intro">
+      <p>Tira os dados escondidos dentro do arquivo: o programa que gerou, o prompt, a credencial de IA (C2PA), a etiqueta “feito por IA”, o GPS, as datas e o aparelho. A imagem e o vídeo não perdem qualidade: nada é recomprimido.</p>
+      <p class="privado" data-icone="escudo">Tudo acontece neste aparelho. O arquivo não é enviado para lugar nenhum.</p>
+    </section>
+
+    <section id="zona" class="zona" tabindex="-1" aria-labelledby="zona-titulo">
+      <span class="zona-icone" data-icone="subir"></span>
+      <h2 id="zona-titulo">Solte aqui fotos e vídeos</h2>
+      <p class="leve">ou</p>
+      <button type="button" id="escolher" class="botao grande" data-icone="imagem">Escolher arquivos</button>
+      <input type="file" id="entrada" multiple accept="image/*,video/*,.mov,.m4v,.mkv,.webm,.heic,.heif,.avif" hidden>
+      <p class="leve formatos">JPEG, PNG, WebP, GIF, MP4, MOV e WebM. HEIC e AVIF viram JPEG ou PNG.</p>
+    </section>
+
+    <fieldset class="opcoes">
+      <legend>Nome do arquivo baixado</legend>
+      <label><input type="radio" name="nome" value="neutro" checked> Nome neutro <span class="leve">(foto-01.jpg, video-01.mp4)</span></label>
+      <label><input type="radio" name="nome" value="original"> Manter o nome original</label>
+    </fieldset>
+
+    <div id="barra-lista" class="barra-lista" hidden>
+      <span id="total" class="leve"></span>
+      <div class="acoes">
+        <button type="button" id="baixar-todos" class="botao" data-icone="pacote" hidden>Baixar todos (.zip)</button>
+        <button type="button" id="limpar-lista" class="botao fraco" data-icone="lixo">Limpar a lista</button>
+      </div>
+    </div>
+    <div id="lista" class="lista"></div>
+    <p id="aviso-vivo" class="sr-only" aria-live="polite"></p>
+
+    <section class="explica">
+      <div class="quadro">
+        <h2 data-icone="info">O que ele não tira</h2>
+        <ul>
+          <li>Marca d’água visível, como o logo no canto do vídeo.</li>
+          <li>Marca d’água invisível gravada nos próprios pixels ou no som, como o SynthID do Google. Ela não é metadado: continua no arquivo.</li>
+          <li>O conteúdo em si. Redes e detectores também olham a imagem para saber se é de IA.</li>
+        </ul>
+      </div>
+      <div class="quadro">
+        <h2 data-icone="alerta">O aviso de IA continua valendo</h2>
+        <p>Tirar o metadado não dispensa o aviso onde ele é exigido.</p>
+        <ul>
+          <li>No Instagram, foto ou vídeo realista feito com IA precisa do selo de IA. Desde 02/12/2026, o que vai sem o selo perde alcance e sai das recomendações, e o perfil que repete perde a recomendação. Desenho e arte digital estilizada não precisam.</li>
+          <li>Em propaganda eleitoral, o TSE exige aviso claro de conteúdo feito com IA.</li>
+        </ul>
+        <p class="leve">Regras conferidas em 23/12/2026.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape leve">
+    <span id="versao"></span> · funciona sem internet depois de aberto uma vez
+  </footer>
+</body>
+</html>
