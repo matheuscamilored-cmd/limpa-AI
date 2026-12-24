@@ -173,7 +173,18 @@ p { margin: .35rem 0; }
 .rastro-ia .ic { color: var(--ia); }
 .rastro-local .ic { color: var(--ruim); }
 
-.nome-saida { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.campo-nome {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 10px;
+  border: 1px solid var(--borda); border-radius: 10px; background: var(--fundo); color: var(--leve); cursor: text;
+}
+.campo-nome:hover { border-color: color-mix(in srgb, var(--destaque) 45%, var(--borda)); }
+.campo-nome:focus-within { border-color: var(--destaque); box-shadow: 0 0 0 3px var(--destaque-suave); }
+.campo-nome .ic { flex: none; }
+.nome-saida { flex: 1 1 0; min-width: 0; width: 100%; border: 0; padding: 0; background: transparent; color: var(--texto); font: inherit; text-overflow: ellipsis; }
+.nome-saida:focus, .nome-saida:focus-visible { outline: none; }
+.nome-saida::placeholder { color: var(--leve); }
+.campo-nome .ext { flex: none; }
+.opcoes .dica { flex-basis: 100%; display: flex; align-items: center; gap: 8px; margin: 0; font-size: .9rem; }
 .cartao .acoes { margin-top: 10px; flex-wrap: nowrap; }
 .cartao .acoes .so-icone { margin-left: auto; }
 
@@ -192,6 +203,8 @@ p { margin: .35rem 0; }
   .previa { width: 100%; height: auto; aspect-ratio: 16 / 10; }
   .explica { grid-template-columns: 1fr; }
   .barra-lista .acoes { width: 100%; }
+  .cartao .acoes { flex-wrap: wrap; }
+  .campo-nome { flex-basis: 100%; order: -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,6 @@
 // Limpador de metadados · tela
-import { limpar, analisarSolto, ErroArquivo, TIPOS, NOMES_FORMATO, EXTENSOES, EH_VIDEO, VERSAO } from './limpar.js?v=1.0.0';
-import { zipar } from './zip.js?v=1.0.0';
+import { limpar, analisarSolto, ErroArquivo, TIPOS, NOMES_FORMATO, EXTENSOES, EH_VIDEO, VERSAO } from './limpar.js?v=1.1.0';
+import { zipar } from './zip.js?v=1.1.0';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,6 +27,7 @@ const ICONES = {
   girando: '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
   seta: '<path d="m6 9 6 6 6-6"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  lapis: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
 };
 
 const icone = (nome, classe = '') => `<svg class="ic ${classe}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONES[nome] || ''}</svg>`;
@@ -54,14 +55,30 @@ function extensaoDe(nome) {
   return m ? m[1].toLowerCase() : '';
 }
 
-function nomeDeSaida(item) {
-  const ext = item.extensao;
-  if (!estado.nomeNeutro) {
-    const base = item.arquivo.name.replace(/\.[^.]+$/, '') || 'arquivo';
-    return `${base}.${ext}`;
+// Nome digitado pela pessoa: sem o que o Windows recusa, sem a extensão repetida, até 120 letras.
+function nomeLimpo(texto, ext) {
+  let s = String(texto ?? '').normalize('NFC').replace(/[\u0000-\u001f\u007f<>:"/\\|?*]/g, '').replace(/\s+/g, ' ').trim();
+  for (const e of ext === 'jpg' ? ['jpg', 'jpeg'] : [ext]) {
+    if (e && s.toLowerCase().endsWith(`.${e}`)) { s = s.slice(0, -(e.length + 1)); break; }
   }
-  const n = String(item.numero).padStart(2, '0');
-  return `${item.video ? 'video' : 'foto'}-${n}.${ext}`;
+  s = s.replace(/^[. ]+|[. ]+$/g, '').slice(0, 120).replace(/[. ]+$/, '');
+  if (/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(s)) s += '-1';
+  return s;
+}
+
+function basePadrao(item) {
+  if (!estado.nomeNeutro) return nomeLimpo(item.arquivo.name.replace(/\.[^.]+$/, ''), '') || 'arquivo';
+  return `${item.video ? 'video' : 'foto'}-${String(item.numero).padStart(2, '0')}`;
+}
+
+const baseDeSaida = (item) => nomeLimpo(item.nomeProprio, item.extensao) || basePadrao(item);
+const nomeDeSaida = (item) => `${baseDeSaida(item)}.${item.extensao}`;
+
+// Fecha o que foi digitado: mostra o nome que vai ser usado; vazio ou igual ao padrão volta a seguir a opção.
+function firmarNome(item, campo) {
+  const limpo = nomeLimpo(campo.value, item.extensao);
+  item.nomeProprio = limpo && limpo !== basePadrao(item) ? limpo : null;
+  campo.value = baseDeSaida(item);
 }
 
 // ---------------------------------------------------------------- processamento
@@ -226,7 +243,7 @@ function desenhar(item) {
     ${mantidos}${avisos}${conferida}
     <div class="acoes">
       <button type="button" class="botao" data-acao="baixar">${icone('baixar')} Baixar limpo</button>
-      <span class="leve nome-saida">${esc(nomeDeSaida(item))}</span>
+      <label class="campo-nome" title="Nome do arquivo baixado: toque para trocar">${icone('lapis')}<span class="sr-only">Nome do arquivo baixado</span><input type="text" class="nome-saida" value="${esc(baseDeSaida(item))}" placeholder="${esc(basePadrao(item))}" maxlength="140" spellcheck="false" autocomplete="off" enterkeyhint="done"><span class="ext">.${esc(item.extensao)}</span></label>
       <button type="button" class="botao fraco so-icone" data-acao="tirar" aria-label="Tirar da lista" title="Tirar da lista">${icone('lixo')}</button>
     </div>`;
   vivo.textContent = `${item.arquivo.name}: ${n} ${n === 1 ? 'rastro tirado' : 'rastros tirados'}.`;
@@ -323,6 +340,23 @@ lista.addEventListener('click', (e) => {
   if (botao.dataset.acao === 'tirar') tirar(item);
 });
 
+const itemDoCampo = (campo) => campo.matches?.('.nome-saida') && estado.itens.find((i) => i.id === campo.closest('.cartao')?.dataset.id);
+lista.addEventListener('input', (e) => {
+  const item = itemDoCampo(e.target);
+  if (item) item.nomeProprio = e.target.value;
+});
+lista.addEventListener('change', (e) => {
+  const item = itemDoCampo(e.target);
+  if (item) firmarNome(item, e.target);
+});
+lista.addEventListener('keydown', (e) => {
+  const item = itemDoCampo(e.target);
+  if (!item || e.key !== 'Enter' || e.isComposing) return;
+  e.preventDefault();
+  firmarNome(item, e.target);
+  baixar(item.saida, nomeDeSaida(item));
+});
+
 $('#baixar-todos').addEventListener('click', baixarTodos);
 $('#limpar-lista').addEventListener('click', () => {
   for (const item of [...estado.itens]) tirar(item);
@@ -335,8 +369,10 @@ for (const radio of document.querySelectorAll('input[name="nome"]')) {
     estado.nomeNeutro = $('input[name="nome"]:checked').value === 'neutro';
     localStorage.setItem('limpador.nome', estado.nomeNeutro ? 'neutro' : 'original');
     for (const item of estado.itens) if (item.estado === 'pronto') {
-      const s = $('.nome-saida', item.el);
-      if (s) s.textContent = nomeDeSaida(item);
+      const campo = $('.nome-saida', item.el);
+      if (!campo) continue;
+      campo.placeholder = basePadrao(item);
+      if (item.nomeProprio == null) campo.value = basePadrao(item);
     }
   });
 }

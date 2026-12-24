@@ -2,9 +2,15 @@
 
 ## Ações suas, nesta ordem
 
-1. Publicar na Vercel: nesta pasta, `vercel` e depois `vercel --prod` (detalhes no README).
-2. Abrir o endereço uma vez e tocar em "Instalar no computador" para ter o atalho na área de trabalho.
-3. Daí em diante funciona até sem internet.
+1. Juntar o PR desta versão na `main` (se o limpa-ai já está ligado na Vercel, ela publica sozinha).
+2. Se ainda não publicou: importar o limpa-ai em vercel.com/new (Framework "Other", sem build).
+3. Abrir o endereço uma vez e tocar em "Instalar no computador" para ter o atalho na área de trabalho.
+
+## 1.1.0 · 23/12/2026
+
+- Baixar com outro nome: cada arquivo tem um campo com o nome, e o que você escrever vale para o "Baixar limpo", para o
+  Enter dentro do campo e para o "Baixar todos (.zip)". A extensão fica certa sozinha; caractere que o Windows recusa
+  sai; campo vazio volta ao nome da opção escolhida (neutro ou original).
 
 ## 1.0.0 · 23/12/2026
 

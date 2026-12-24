@@ -6,7 +6,7 @@
 // não são a imagem nem o som. No vídeo (MP4, MOV, WebM) a limpeza é feita no lugar: cada bloco
 // tirado vira um bloco vazio do mesmo tamanho, então nada muda de posição e o vídeo segue tocando.
 
-export const VERSAO = '1.0.0';
+export const VERSAO = '1.1.0';
 
 export const TIPOS = {
   ia: 'Sinal de IA',
