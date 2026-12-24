@@ -1,4 +1,4 @@
-# Limpador de metadados · v1.0.0
+# Limpador de metadados · v1.1.0
 
 Página que tira os metadados de fotos e vídeos **no próprio navegador**. O arquivo nunca sai do aparelho: a página
 não tem servidor, e a CSP (`connect-src 'self'`) impede o navegador de mandar qualquer coisa para outro lugar.

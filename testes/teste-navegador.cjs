@@ -73,9 +73,32 @@ const conferir = (ok, texto) => { console.log(`${ok ? 'ok  ' : 'FALHA'} ${texto}
     conferir(lista.split('\n')[0].split(' ').length === arquivos.length && lista.includes('(1980, 1, 1, 0, 0, 0)'), `${nome}: zip abre, tem todos e data neutra`);
 
     // trocar para o nome original
+    const campo = cartaoFoto.locator('.nome-saida');
     await pagina.check('input[value="original"]');
-    conferir((await cartaoFoto.locator('.nome-saida').textContent()) === 'foto-c2pa.jpg', `${nome}: opção de manter o nome`);
+    conferir((await campo.inputValue()) === 'foto-c2pa', `${nome}: opção de manter o nome`);
     await pagina.check('input[value="neutro"]');
+
+    // outro nome, escrito no campo do cartão
+    await campo.fill('Natal: promo/2026?.jpeg');
+    await campo.press('Tab');
+    conferir((await campo.inputValue()) === 'Natal promo2026', `${nome}: nome escrito sem caractere proibido nem extensão repetida (${await campo.inputValue()})`);
+    const [d3] = await Promise.all([pagina.waitForEvent('download'), cartaoFoto.locator('[data-acao="baixar"]').click()]);
+    conferir(d3.suggestedFilename() === 'Natal promo2026.jpg', `${nome}: baixa com o nome escrito (${d3.suggestedFilename()})`);
+    await pagina.check('input[value="original"]');
+    conferir((await campo.inputValue()) === 'Natal promo2026', `${nome}: nome escrito continua ao trocar a opção`);
+    await pagina.check('input[value="neutro"]');
+    await campo.fill('praia');
+    const [d4] = await Promise.all([pagina.waitForEvent('download'), campo.press('Enter')]);
+    conferir(d4.suggestedFilename() === 'praia.jpg', `${nome}: Enter no campo baixa com o nome (${d4.suggestedFilename()})`);
+    await cartaoFoto.screenshot({ path: path.join(TELAS, `3-outro-nome-${nome}.png`) });
+    const [d5] = await Promise.all([pagina.waitForEvent('download'), pagina.click('#baixar-todos')]);
+    const zip2 = path.join('/tmp/lm', `todos2-${nome}.zip`);
+    await d5.saveAs(zip2);
+    const nomes2 = execFileSync('python3', ['-c', 'import zipfile,sys; print("|".join(i.filename for i in zipfile.ZipFile(sys.argv[1]).infolist()))', zip2]).toString().trim().split('|');
+    conferir(nomes2.includes('praia.jpg') && nomes2.length === arquivos.length, `${nome}: o .zip usa o nome escrito (${nomes2.join(', ')})`);
+    await campo.fill('');
+    await campo.press('Tab');
+    conferir(/^foto-\d\d$/.test(await campo.inputValue()), `${nome}: campo vazio volta ao nome neutro (${await campo.inputValue()})`);
 
     // sem rolagem para o lado
     const largo = await pagina.evaluate(() => document.documentElement.scrollWidth);

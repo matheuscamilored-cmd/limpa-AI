@@ -1,5 +1,5 @@
 // Guarda a página para abrir sem internet. A limpeza não usa a rede.
-const VERSAO = '1.0.0';
+const VERSAO = '1.1.0';
 const CACHE = `limpador-${VERSAO}`;
 const ARQUIVOS = [
   './',
